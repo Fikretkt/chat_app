@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  mariadb:
+    image: mariadb:latest
+    container_name: mariadb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: chat_db
+      MYSQL_USER: chat_user
+      MYSQL_PASSWORD: chat_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  chat_server:
+    build: .
+    container_name: chat_server
+    restart: always
+    depends_on:
+      - mariadb
+    environment:
+      DB_HOST: mariadb
+      DB_USER: chat_user
+      DB_PASSWORD: chat_password
+      DB_NAME: chat_db
+      CHAT_PORT: "50000"
+      MAX_CLIENTS: "30"
+    ports:
+      - "50000:50000"
+    volumes:
+      - .:/app
+
+volumes:
+  mariadb_data:
